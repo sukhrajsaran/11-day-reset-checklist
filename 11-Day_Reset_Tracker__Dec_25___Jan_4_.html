@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>11-Day Reset Tracker (Dec 25 – Jan 4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .touch-press:active {
+      transform: scale(0.97);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* High-contrast custom checkbox */
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      min-width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.5rem;
+      border: 2px solid #64748b;
+      background-color: #0f172a;
+      display: grid;
+      place-content: center;
+      transition: all 0.15s ease;
+    }
+    .custom-check:checked {
+      background-color: #10b981;
+      border-color: #34d399;
+    }
+    .custom-check:checked::before {
+      content: "✓";
+      color: #022c22;
+      font-weight: 900;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- Sticky Header: Title, Overall Progress Bar, & Horizontal 11-Day Pill Bar -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3.5 pt-3 pb-2.5 shadow-lg">
+    <div class="max-w-lg mx-auto space-y-2.5">
+      <!-- Title & Selected Day Badge -->
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">11-Day Reset Tracker</h1>
+          <p id="selectedDateSubtitle" class="text-[11px] font-semibold text-amber-400">Fri, Dec 25 • Day A (Full-Body Strength)</p>
+        </div>
+        <div class="text-right">
+          <span id="progressPercentText" class="text-base font-extrabold text-emerald-400">0%</span>
+          <p class="text-[10px] text-slate-400 leading-none">Done</p>
+        </div>
+      </div>
+
+      <!-- Overall Day Progress Bar -->
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/60">
+        <div id="progressBarFill" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+      </div>
+
+      <!-- Horizontal Scrollable Day Selector (Dec 25 – Jan 4) -->
+      <div id="daySelectorBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5 pt-0.5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner (Non-blocking feedback) -->
+  <div id="toastBanner" class="fixed top-36 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xl border border-emerald-400/50">
+    Saved!
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-lg mx-auto px-3.5 pt-4 space-y-4">
+
+    <!-- Quick 3-Cup Tea Counter -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">☕ Quick 3-Cup Tea Counter</h2>
+          <p class="text-[11px] text-slate-400">Max 3/day • Finish before 5:00 PM</p>
+        </div>
+        <span id="teaCountBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700">0 / 3</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="toggleTeaCup(1)" id="teaBtn-1" class="py-3 rounded-xl border text-sm font-extrabold transition touch-press">
+          Tea 1
+        </button>
+        <button onclick="toggleTeaCup(2)" id="teaBtn-2" class="py-3 rounded-xl border text-sm font-extrabold transition touch-press">
+          Tea 2
+        </button>
+        <button onclick="toggleTeaCup(3)" id="teaBtn-3" class="py-3 rounded-xl border text-sm font-extrabold transition touch-press">
+          Tea 3
+        </button>
+      </div>
+    </section>
+
+    <!-- SECTION 1: Food & Gut Health -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md space-y-2.5">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">1. Food & Gut Health</h2>
+      <div id="foodChecklistContainer" class="space-y-2">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- SECTION 2: Move (Day A / Day B + Rest Timer + YouTube Buttons) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">2. Move</h2>
+          <p id="moveSectionTitle" class="text-sm font-extrabold text-white mt-0.5">DAY A — Full-Body Circuit</p>
+          <p id="moveSectionMeta" class="text-[11px] text-slate-400">2–3 rounds • 20–25 min</p>
+        </div>
+        <!-- Manual Day A / Day B Toggle -->
+        <button onclick="toggleWorkoutSplit()" id="toggleSplitBtn" class="flex-shrink-0 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 touch-press">
+          Switch to Day B
+        </button>
+      </div>
+
+      <!-- Built-In Rest Timer -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⏱️</span>
+          <div>
+            <p class="text-[10px] font-bold uppercase text-slate-400 leading-none">Rest Timer</p>
+            <p id="restTimerDisplay" class="text-lg font-extrabold font-mono text-emerald-400 leading-tight">00:00</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="startRestTimer(45)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-amber-300 touch-press">45s</button>
+          <button onclick="startRestTimer(60)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-sky-300 touch-press">60s</button>
+          <button onclick="stopRestTimer()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-extrabold text-rose-300 touch-press">Stop</button>
+        </div>
+      </div>
+
+      <!-- Exercise Rows -->
+      <div id="moveChecklistContainer" class="space-y-2">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- SECTION 3: Night Reset -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md space-y-2.5">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">3. Night Reset</h2>
+      <div id="nightChecklistContainer" class="space-y-2">
+        <!-- Populated by JS -->
+      </div>
+      <!-- One-line Nightly Brain Dump -->
+      <div class="pt-1 space-y-1">
+        <label for="brainDumpInput" class="block text-xs font-bold text-slate-300">
+          One-Line Brain Dump:
+        </label>
+        <input
+          type="text"
+          id="brainDumpInput"
+          oninput="saveBrainDump(this.value)"
+          placeholder="What can I leave at work tomorrow?"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+        />
+      </div>
+    </section>
+
+    <!-- Reset Current Day Action -->
+    <div class="flex items-center justify-between px-1 pt-1 text-xs">
+      <span class="text-slate-500">All progress auto-saves on this phone.</span>
+      <button onclick="resetSelectedDay()" class="text-rose-400 hover:underline font-bold">Reset Day</button>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DATA: 11 DAYS (DEC 25, 2026 – JAN 4, 2027) & CHECKLIST ITEMS
+    // =========================================================================
+
+    const RESET_DAYS = [
+      { id: "d1",  shortDate: "25 Dec", fullDate: "Fri, Dec 25", defaultSplit: "A" },
+      { id: "d2",  shortDate: "26 Dec", fullDate: "Sat, Dec 26", defaultSplit: "B" },
+      { id: "d3",  shortDate: "27 Dec", fullDate: "Sun, Dec 27", defaultSplit: "A" },
+      { id: "d4",  shortDate: "28 Dec", fullDate: "Mon, Dec 28", defaultSplit: "B" },
+      { id: "d5",  shortDate: "29 Dec", fullDate: "Tue, Dec 29", defaultSplit: "A" },
+      { id: "d6",  shortDate: "30 Dec", fullDate: "Wed, Dec 30", defaultSplit: "B" },
+      { id: "d7",  shortDate: "31 Dec", fullDate: "Thu, Dec 31", defaultSplit: "A" },
+      { id: "d8",  shortDate: "1 Jan",  fullDate: "Fri, Jan 1",  defaultSplit: "B" },
+      { id: "d9",  shortDate: "2 Jan",  fullDate: "Sat, Jan 2",  defaultSplit: "A" },
+      { id: "d10", shortDate: "3 Jan",  fullDate: "Sun, Jan 3",  defaultSplit: "B" },
+      { id: "d11", shortDate: "4 Jan",  fullDate: "Mon, Jan 4",  defaultSplit: "A" }
+    ];
+
+    const FOOD_ITEMS = [
+      { id: "food_warm", label: "Warm lunch", sub: "No cold solidified fats / pre-heat thermos 3–5 min at 6:05 AM" },
+      { id: "food_pair", label: "Pair heavier protein with fiber or dahi", sub: "Helps digestion stay calm and steady" },
+      { id: "food_batch", label: "Batch-cook wave reminder", sub: "Every 2 days: dal/chana + roti/rice or chicken thigh pasta" }
+    ];
+
+    const WORKOUTS = {
+      A: {
+        title: "DAY A — Full-Body Circuit",
+        meta: "2–3 rounds • 20–25 min",
+        exercises: [
+          { id: "a_pushup", name: "Incline Push-Ups", reps: "8–12 reps", url: "http://www.youtube.com/watch?v=cfns5VDVVvk" },
+          { id: "a_squat",  name: "Bodyweight Squats", reps: "10–15 reps", url: "http://www.youtube.com/watch?v=P-yaD24bUE8" },
+          { id: "a_bridge", name: "Glute Bridges", reps: "12–15 reps", url: "http://www.youtube.com/watch?v=wPM8icPu6H8" },
+          { id: "a_dips",   name: "Chair Triceps Dips", reps: "8–12 reps", url: "http://www.youtube.com/watch?v=1mRpK_-d_H4" },
+          { id: "a_lunge",  name: "Reverse Lunges", reps: "8/leg", url: "http://www.youtube.com/watch?v=TI2U-RfbALY" },
+          { id: "a_row",    name: "Towel / Doorway Rows", reps: "10–12 reps", url: "http://www.youtube.com/watch?v=rloXYB8M3vU" },
+          { id: "a_calf",   name: "Standing Calf Raises", reps: "15–20 reps", url: "http://www.youtube.com/watch?v=k8ipHzKeAkQ" }
+        ]
+      },
+      B: {
+        title: "DAY B — Core, Posture & Easy Move",
+        meta: "10–15 min • Gentle recovery",
+        exercises: [
+          { id: "b_plank",   name: "Plank Hold", reps: "20–40s × 2–3", url: "http://www.youtube.com/watch?v=6LqqeBtFn9M" },
+          { id: "b_slides",  name: "Wall Slides", reps: "10 slow reps", url: "http://www.youtube.com/watch?v=i_0zLUcE-zk" },
+          { id: "b_chest",   name: "Doorway Chest Stretch", reps: "30s", url: "http://www.youtube.com/watch?v=B9uY01NoqBg" },
+          { id: "b_towel",   name: "Towel Wring-Outs for Forearms", reps: "30–60s", url: "http://www.youtube.com/watch?v=80sqDog0YJE" },
+          { id: "b_walk",    name: "Easy walk", reps: "5–10 min", url: null }
+        ]
+      }
+    };
+
+    const NIGHT_ITEMS = [
+      { id: "night_kid", label: "Kid duty buffer completed", sub: "Lower voice first • calm evening presence" },
+      { id: "night_phone", label: "Phone out of bed at 10:30 PM", sub: "No doomscrolling before sleep" },
+      { id: "night_breath", label: "5 slow breaths (4s in, 6s out)", sub: "Signal safety before lights out" }
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE
+    // =========================================================================
+
+    const STORAGE_KEY = "reset_tracker_11day_v2";
+    const defaultState = {
+      selectedDayId: "d1",
+      checks: {},        // { "d1_food_warm": true, ... }
+      teaCount: {},      // { "d1": 0..3 }
+      splitOverride: {}, // { "d1": "B" }
+      brainDump: {}      // { "d1": "..." }
+    };
+
+    let state = defaultState;
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && typeof saved === "object") {
+        state = { ...defaultState, ...saved };
+      }
+    } catch (e) {
+      console.warn("Could not read localStorage:", e);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Could not save localStorage:", e);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add("hidden"), 1500);
+    }
+
+    function getActiveDayObj() {
+      return RESET_DAYS.find(d => d.id === state.selectedDayId) || RESET_DAYS[0];
+    }
+
+    function getActiveSplit(dayObj) {
+      return state.splitOverride[dayObj.id] || dayObj.defaultSplit;
+    }
+
+    // =========================================================================
+    // 3. INTERACTIONS
+    // =========================================================================
+
+    function selectDay(dayId) {
+      state.selectedDayId = dayId;
+      saveState();
+      renderApp();
+    }
+
+    function toggleTeaCup(cupNum) {
+      const dId = state.selectedDayId;
+      const current = state.teaCount[dId] || 0;
+      state.teaCount[dId] = current === cupNum ? cupNum - 1 : cupNum;
+      saveState();
+      renderApp();
+    }
+
+    function toggleCheckbox(itemId) {
+      const key = `${state.selectedDayId}_${itemId}`;
+      state.checks[key] = !state.checks[key];
+      saveState();
+      renderApp();
+    }
+
+    function toggleWorkoutSplit() {
+      const dayObj = getActiveDayObj();
+      const currentSplit = getActiveSplit(dayObj);
+      state.splitOverride[dayObj.id] = currentSplit === "A" ? "B" : "A";
+      saveState();
+      renderApp();
+      showToast(`Switched to Day ${state.splitOverride[dayObj.id]}`);
+    }
+
+    function saveBrainDump(text) {
+      state.brainDump[state.selectedDayId] = text;
+      saveState();
+    }
+
+    function resetSelectedDay() {
+      const dId = state.selectedDayId;
+      const prefix = `${dId}_`;
+      Object.keys(state.checks).forEach(k => {
+        if (k.startsWith(prefix)) delete state.checks[k];
+      });
+      delete state.teaCount[dId];
+      delete state.brainDump[dId];
+      delete state.splitOverride[dId];
+      saveState();
+      renderApp();
+      showToast("Day reset");
+    }
+
+    // Built-in Rest Timer
+    let timerInterval = null;
+    let timerSeconds = 0;
+
+    function updateTimerUI() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const secs = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("restTimerDisplay").textContent = `${mins}:${secs}`;
+    }
+
+    function startRestTimer(seconds) {
+      clearInterval(timerInterval);
+      timerSeconds = seconds;
+      updateTimerUI();
+      showToast(`⏱️ Rest timer: ${seconds}s`);
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        updateTimerUI();
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          showToast("✅ Rest done — next set!");
+        }
+      }, 1000);
+    }
+
+    function stopRestTimer() {
+      clearInterval(timerInterval);
+      timerSeconds = 0;
+      updateTimerUI();
+    }
+
+    // =========================================================================
+    // 4. RENDERING
+    // =========================================================================
+
+    function renderApp() {
+      const dayObj = getActiveDayObj();
+      const dId = dayObj.id;
+      const split = getActiveSplit(dayObj);
+      const splitData = WORKOUTS[split];
+
+      // Subtitle
+      const splitLabel = split === "A" ? "Day A (Full-Body Strength)" : "Day B (Core, Posture & Easy Move)";
+      document.getElementById("selectedDateSubtitle").textContent = `${dayObj.fullDate} • ${splitLabel}`;
+
+      // Day Selector Pills
+      const dayBar = document.getElementById("daySelectorBar");
+      dayBar.innerHTML = RESET_DAYS.map(d => {
+        const isActive = d.id === dId;
+        const dSplit = state.splitOverride[d.id] || d.defaultSplit;
+        const badgeColor = isActive
+          ? "bg-slate-950/20 text-slate-950"
+          : (dSplit === "A" ? "bg-emerald-500/20 text-emerald-300" : "bg-sky-500/20 text-sky-300");
+        return `
+          <button onclick="selectDay('${d.id}')" class="flex-shrink-0 px-3 py-2 rounded-xl border text-left transition touch-press flex items-center gap-1.5 ${
+            isActive
+              ? "bg-amber-400 text-slate-950 border-amber-300 font-extrabold shadow"
+              : "bg-slate-800/90 text-slate-200 border-slate-700 font-semibold"
+          }">
+            <span class="text-xs whitespace-nowrap">${d.shortDate}</span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${badgeColor}">${dSplit}</span>
+          </button>
+        `;
+      }).join("");
+
+      // Tea Counter
+      const tea = state.teaCount[dId] || 0;
+      document.getElementById("teaCountBadge").textContent = `${tea} / 3`;
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById(`teaBtn-${i}`);
+        const filled = tea >= i;
+        btn.className = `py-3 rounded-xl border text-sm font-extrabold transition touch-press ${
+          filled
+            ? "bg-amber-400 text-slate-950 border-amber-300 shadow"
+            : "bg-slate-950 text-slate-300 border-slate-700"
+        }`;
+        btn.textContent = filled ? `☕ Tea ${i}` : `Tea ${i}`;
+      }
+
+      // Section 1: Food & Gut Health
+      document.getElementById("foodChecklistContainer").innerHTML = FOOD_ITEMS.map(item => {
+        const checked = !!state.checks[`${dId}_${item.id}`];
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition touch-press ${
+            checked ? "bg-emerald-950/30 border-emerald-500/40" : "bg-slate-950/70 border-slate-800"
+          }">
+            <input type="checkbox" class="custom-check mt-0.5" ${checked ? "checked" : ""} onchange="toggleCheckbox('${item.id}')" />
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-bold leading-snug ${checked ? "line-through text-slate-400" : "text-white"}">${item.label}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${item.sub}</p>
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      // Section 2: Move (Day A / Day B)
+      document.getElementById("moveSectionTitle").textContent = splitData.title;
+      document.getElementById("moveSectionMeta").textContent = splitData.meta;
+      document.getElementById("toggleSplitBtn").textContent = split === "A" ? "Switch to Day B" : "Switch to Day A";
+
+      document.getElementById("moveChecklistContainer").innerHTML = splitData.exercises.map(ex => {
+        const checked = !!state.checks[`${dId}_${ex.id}`];
+        return `
+          <div class="flex items-center gap-3 p-3 rounded-xl border transition ${
+            checked ? "bg-emerald-950/30 border-emerald-500/40" : "bg-slate-950/70 border-slate-800"
+          }">
+            <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer touch-press">
+              <input type="checkbox" class="custom-check" ${checked ? "checked" : ""} onchange="toggleCheckbox('${ex.id}')" />
+              <div class="min-w-0">
+                <p class="text-sm font-bold leading-tight ${checked ? "line-through text-slate-400" : "text-white"}">${ex.name}</p>
+                <p class="text-xs font-semibold text-emerald-400 mt-0.5">${ex.reps}</p>
+              </div>
+            </label>
+            ${ex.url ? `
+              <a
+                href="${ex.url}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-shrink-0 inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow touch-press"
+              >
+                Watch Video ▶
+              </a>
+            ` : `
+              <span class="flex-shrink-0 text-[11px] font-semibold text-slate-500 px-2">No video</span>
+            `}
+          </div>
+        `;
+      }).join("");
+
+      // Section 3: Night Reset
+      document.getElementById("nightChecklistContainer").innerHTML = NIGHT_ITEMS.map(item => {
+        const checked = !!state.checks[`${dId}_${item.id}`];
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition touch-press ${
+            checked ? "bg-emerald-950/30 border-emerald-500/40" : "bg-slate-950/70 border-slate-800"
+          }">
+            <input type="checkbox" class="custom-check mt-0.5" ${checked ? "checked" : ""} onchange="toggleCheckbox('${item.id}')" />
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-bold leading-snug ${checked ? "line-through text-slate-400" : "text-white"}">${item.label}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${item.sub}</p>
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      const dumpInput = document.getElementById("brainDumpInput");
+      if (document.activeElement !== dumpInput) {
+        dumpInput.value = state.brainDump[dId] || "";
+      }
+
+      // Overall Progress Bar Calculation (Food + Active Split Exercises + Night)
+      const allChecklistIds = [
+        ...FOOD_ITEMS.map(i => i.id),
+        ...splitData.exercises.map(e => e.id),
+        ...NIGHT_ITEMS.map(i => i.id)
+      ];
+      const completedCount = allChecklistIds.filter(id => !!state.checks[`${dId}_${id}`]).length;
+      const pct = allChecklistIds.length > 0 ? Math.round((completedCount / allChecklistIds.length) * 100) : 0;
+
+      document.getElementById("progressPercentText").textContent = `${pct}%`;
+      document.getElementById("progressBarFill").style.width = `${pct}%`;
+    }
+
+    window.onload = renderApp;
+  </script>
+</body>
+</html>
